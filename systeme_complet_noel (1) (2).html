@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription Fête de Noël - Scanner QR</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Montserrat:wght@400;500;600&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 40%);
+            animation: drift 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, -2%) rotate(1deg); }
+            66% { transform: translate(-1%, 3%) rotate(-1deg); }
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1em;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 1;
+        }
+
+        #root {
+            position: relative;
+            z-index: 2;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .lang-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: #7e22ce;
+            border-color: white;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out 0.1s both;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: #1f2937;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-color: #dc2626;
+        }
+
+        .form-card, .dashboard-card, .scanner-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-text {
+            color: #78350f;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #7e22ce;
+            box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            font-size: 0.95rem;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+            margin-top: 10px;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .qr-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: scaleIn 0.4s ease-out;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .qr-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .qr-content p {
+            color: #6b7280;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .qr-code-container {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrcode {
+            display: inline-block;
+        }
+
+        #qrcode canvas, #qrcode img {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .registration-info {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .registration-info.checked-in {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+
+        .registration-info.error {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+
+        .registration-info h3 {
+            color: #166534;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .registration-info.checked-in h3 {
+            color: #1e40af;
+        }
+
+        .registration-info.error h3 {
+            color: #991b1b;
+        }
+
+        .registration-info p {
+            color: #166534;
+            margin: 6px 0;
+            font-size: 0.9rem;
+        }
+
+        .registration-info.checked-in p {
+            color: #1e40af;
+        }
+
+        .registration-info.error p {
+            color: #991b1b;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .info-label {
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            background: #f3f4f6;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-primary {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #7e22ce 0%, #6b21a8 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(126, 34, 206, 0.4);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #1f2937;
+        }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #7e22ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', 'Noto Sans Lao', sans-serif;
+        }
+
+        .refresh-btn:hover {
+            background: #6b21a8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #7e22ce 0%, #6b21a8 100%);
+            padding: 25px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3);
+        }
+
+        .stat-card.red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .registrations-list {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .list-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .export-btn {
+            padding: 8px 16px;
+            background: #059669;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .export-btn:hover {
+            background: #047857;
+        }
+
+        .registration-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #7e22ce;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .registration-item.checked-in {
+            border-left-color: #059669;
+            background: #f0fdf4;
+        }
+
+        .registration-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .registration-id {
+            font-weight: 600;
+            color: #7e22ce;
+            font-size: 0.9rem;
+        }
+
+        .registration-item.checked-in .registration-id {
+            color: #059669;
+        }
+
+        .registration-time {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .registration-details {
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        .registration-details strong {
+            color: #1f2937;
+        }
+
+        .check-in-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #059669;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Scanner Styles */
+        .scanner-container {
+            background: #1f2937;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        #reader {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .scanner-instructions {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .scanner-instructions h3 {
+            color: #1e40af;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .scanner-instructions p {
+            color: #1e40af;
+            font-size: 0.9rem;
+        }
+
+        .scan-result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scan-result.success {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+        }
+
+        .scan-result.error {
+            background: #fee2e2;
+            border: 2px solid #f87171;
+        }
+
+        .scan-result.warning {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+        }
+
+        .scan-result h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .scan-result.success h3 {
+            color: #166534;
+        }
+
+        .scan-result.error h3 {
+            color: #991b1b;
+        }
+
+        .scan-result.warning h3 {
+            color: #78350f;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-card, .dashboard-card, .scanner-card {
+                padding: 30px 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .qr-content {
+                padding: 30px 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const translations = {
+            fr: {
+                title: "Fête de Noël",
+                subtitle: "Système de gestion des inscriptions",
+                registration: "Inscription",
+                dashboard: "Tableau de bord",
+                scanner: "Scanner Entrée",
+                alertText: "Rappel : Maximum 2 adultes par famille",
+                familyName: "Nom de Famille",
+                adult1: "Adulte 1",
+                adult2: "Adulte 2",
+                addAdult2: "Ajouter un deuxième adulte",
+                lastName: "Nom",
+                firstName: "Prénom",
+                children: "Nombre d'enfants",
+                email: "Email",
+                phone: "Téléphone",
+                submit: "Valider l'inscription",
+                confirmed: "Inscription Confirmée !",
+                showQR: "Présentez ce QR code à l'accueil le soir de la fête",
+                registrationInfo: "Informations d'inscription",
+                id: "ID",
+                family: "Famille",
+                adults: "Adultes",
+                person: "personne(s)",
+                child: "enfant(s)",
+                download: "Télécharger",
+                newRegistration: "Nouvelle inscription",
+                dashboardTitle: "Suivi des Inscriptions",
+                refresh: "Actualiser",
+                totalRegistrations: "Inscriptions",
+                totalAdults: "Adultes",
+                totalChildren: "Enfants",
+                totalPeople: "Total",
+                checkedIn: "Présents",
+                registrationsList: "Liste des inscrits",
+                exportCSV: "Exporter CSV",
+                noRegistrations: "Aucune inscription pour le moment",
+                scannerTitle: "Scanner les QR Codes à l'entrée",
+                scannerInstructions: "Instructions",
+                scannerInstructionsText: "Pointez la caméra vers le QR code du participant pour valider son entrée",
+                checkInSuccess: "✅ Entrée validée !",
+                alreadyCheckedIn: "⚠️ Déjà enregistré",
+                notFound: "❌ Inscription non trouvée",
+                checkedInAt: "Entré(e) à",
+                scanAnother: "Scanner un autre code",
+                required: {
+                    familyName: "Le nom de famille est requis",
+                    adult1Name: "Le nom de l'adulte 1 est requis",
+                    adult1FirstName: "Le prénom de l'adulte 1 est requis",
+                    adult2Name: "Le nom de l'adulte 2 est requis",
+                    adult2FirstName: "Le prénom de l'adulte 2 est requis",
+                    children: "Veuillez indiquer le nombre d'enfants",
+                    email: "L'email est requis",
+                    emailInvalid: "Email invalide",
+                    phone: "Le téléphone est requis"
+                }
+            },
+            en: {
+                title: "Christmas Party",
+                subtitle: "Registration Management System",
+                registration: "Registration",
+                dashboard: "Dashboard",
+                scanner: "Entrance Scanner",
+                alertText: "Reminder: Maximum 2 adults per family",
+                familyName: "Family Name",
+                adult1: "Adult 1",
+                adult2: "Adult 2",
+                addAdult2: "Add a second adult",
+                lastName: "Last Name",
+                firstName: "First Name",
+                children: "Number of Children",
+                email: "Email",
+                phone: "Phone",
+                submit: "Confirm Registration",
+                confirmed: "Registration Confirmed!",
+                showQR: "Show this QR code at the entrance on the party night",
+                registrationInfo: "Registration Information",
+                id: "ID",
+                family: "Family",
+                adults: "Adults",
+                person: "person(s)",
+                child: "child(ren)",
+                download: "Download",
+                newRegistration: "New Registration",
+                dashboardTitle: "Registration Tracking",
+                refresh: "Refresh",
+                totalRegistrations: "Registrations",
+                totalAdults: "Adults",
+                totalChildren: "Children",
+                totalPeople: "Total",
+                checkedIn: "Checked In",
+                registrationsList: "Registration List",
+                exportCSV: "Export CSV",
+                noRegistrations: "No registrations yet",
+                scannerTitle: "Scan QR Codes at Entrance",
+                scannerInstructions: "Instructions",
+                scannerInstructionsText: "Point the camera at the participant's QR code to validate entry",
+                checkInSuccess: "✅ Entry Validated!",
+                alreadyCheckedIn: "⚠️ Already Checked In",
+                notFound: "❌ Registration Not Found",
+                checkedInAt: "Entered at",
+                scanAnother: "Scan Another Code",
+                required: {
+                    familyName: "Family name is required",
+                    adult1Name: "Adult 1 last name is required",
+                    adult1FirstName: "Adult 1 first name is required",
+                    adult2Name: "Adult 2 last name is required",
+                    adult2FirstName: "Adult 2 first name is required",
+                    children: "Please indicate the number of children",
+                    email: "Email is required",
+                    emailInvalid: "Invalid email",
+                    phone: "Phone is required"
+                }
+            },
+            lo: {
+                title: "ງານລ້ຽງຄຣິສມາດ",
+                subtitle: "ລະບົບຄຸ້ມຄອງການລົງທະບຽນ",
+                registration: "ລົງທະບຽນ",
+                dashboard: "ໜ້າຕັ້ງຄ່າ",
+                scanner: "ສະແກນທາງເຂົ້າ",
+                alertText: "ແຈ້ງເຕືອນ: ຜູ້ໃຫຍ່ສູງສຸດ 2 ຄົນຕໍ່ຄອບຄົວ",
+                familyName: "ນາມສະກຸນຄອບຄົວ",
+                adult1: "ຜູ້ໃຫຍ່ 1",
+                adult2: "ຜູ້ໃຫຍ່ 2",
+                addAdult2: "ເພີ່ມຜູ້ໃຫຍ່ທີ 2",
+                lastName: "ນາມສະກຸນ",
+                firstName: "ຊື່",
+                children: "ຈຳນວນເດັກນ້ອຍ",
+                email: "ອີເມວ",
+                phone: "ເບີໂທລະສັບ",
+                submit: "ຢືນຢັນການລົງທະບຽນ",
+                confirmed: "ລົງທະບຽນສຳເລັດແລ້ວ!",
+                showQR: "ສະແດງລະຫັດ QR ນີ້ທີ່ທາງເຂົ້າໃນຄືນງານລ້ຽງ",
+                registrationInfo: "ຂໍ້ມູນການລົງທະບຽນ",
+                id: "ລະຫັດ",
+                family: "ຄອບຄົວ",
+                adults: "ຜູ້ໃຫຍ່",
+                person: "ຄົນ",
+                child: "ເດັກນ້ອຍ",
+                download: "ດາວໂຫຼດ",
+                newRegistration: "ລົງທະບຽນໃໝ່",
+                dashboardTitle: "ຕິດຕາມການລົງທະບຽນ",
+                refresh: "ໂຫຼດໃໝ່",
+                totalRegistrations: "ລົງທະບຽນ",
+                totalAdults: "ຜູ້ໃຫຍ່",
+                totalChildren: "ເດັກນ້ອຍ",
+                totalPeople: "ທັງໝົດ",
+                checkedIn: "ມາແລ້ວ",
+                registrationsList: "ລາຍຊື່ຜູ້ລົງທະບຽນ",
+                exportCSV: "ສົ່ງອອກ CSV",
+                noRegistrations: "ຍັງບໍ່ມີການລົງທະບຽນ",
+                scannerTitle: "ສະແກນລະຫັດ QR ທີ່ທາງເຂົ້າ",
+                scannerInstructions: "ຄຳແນະນຳ",
+                scannerInstructionsText: "ຊີ້ກ້ອງໄປທີ່ລະຫັດ QR ຂອງຜູ້ເຂົ້າຮ່ວມເພື່ອຢືນຢັນການເຂົ້າ",
+                checkInSuccess: "✅ ເຂົ້າສຳເລັດ!",
+                alreadyCheckedIn: "⚠️ ເຂົ້າແລ້ວ",
+                notFound: "❌ ບໍ່ພົບການລົງທະບຽນ",
+                checkedInAt: "ເຂົ້າເວລາ",
+                scanAnother: "ສະແກນອີກ",
+                required: {
+                    familyName: "ຕ້ອງໃສ່ນາມສະກຸນຄອບຄົວ",
+                    adult1Name: "ຕ້ອງໃສ່ນາມສະກຸນຜູ້ໃຫຍ່ 1",
+                    adult1FirstName: "ຕ້ອງໃສ່ຊື່ຜູ້ໃຫຍ່ 1",
+                    adult2Name: "ຕ້ອງໃສ່ນາມສະກຸນຜູ້ໃຫຍ່ 2",
+                    adult2FirstName: "ຕ້ອງໃສ່ຊື່ຜູ້ໃຫຍ່ 2",
+                    children: "ກະລຸນາລະບຸຈຳນວນເດັກນ້ອຍ",
+                    email: "ຕ້ອງໃສ່ອີເມວ",
+                    emailInvalid: "ອີເມວບໍ່ຖືກຕ້ອງ",
+                    phone: "ຕ້ອງໃສ່ເບີໂທລະສັບ"
+                }
+            }
+        };
+
+        function App() {
+            const [lang, setLang] = useState('fr');
+            const [mode, setMode] = useState('registration');
+            const [formData, setFormData] = useState({
+                nomFamille: '',
+                adulte1Nom: '',
+                adulte1Prenom: '',
+                adulte2Nom: '',
+                adulte2Prenom: '',
+                nombreEnfants: '0',
+                email: '',
+                telephone: '',
+                hasAdulte2: false
+            });
+
+            const [errors, setErrors] = useState({});
+            const [showQR, setShowQR] = useState(false);
+            const [registrationId, setRegistrationId] = useState('');
+            const [registrations, setRegistrations] = useState([]);
+            const [currentRegistration, setCurrentRegistration] = useState(null);
+            const [scanResult, setScanResult] = useState(null);
+            const scannerRef = useRef(null);
+            const html5QrCodeRef = useRef(null);
+
+            const t = translations[lang];
+
+            useEffect(() => {
+                const saved = localStorage.getItem('christmasRegistrations');
+                if (saved) {
+                    try {
+                        setRegistrations(JSON.parse(saved));
+                    } catch (e) {
+                        console.error('Error loading registrations:', e);
+                    }
+                }
+
+                const createSnowflake = () => {
+                    const snowflake = document.createElement('div');
+                    snowflake.className = 'snowflake';
+                    snowflake.innerHTML = '❄';
+                    snowflake.style.left = Math.random() * 100 + '%';
+                    snowflake.style.animationDuration = (Math.random() * 3 + 7) + 's';
+                    snowflake.style.opacity = Math.random() * 0.6 + 0.3;
+                    snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                    document.body.appendChild(snowflake);
+
+                    setTimeout(() => snowflake.remove(), 10000);
+                };
+
+                const interval = setInterval(createSnowflake, 300);
+                return () => clearInterval(interval);
+            }, []);
+
+            useEffect(() => {
+                if (mode === 'scanner' && typeof Html5Qrcode !== 'undefined') {
+                    setTimeout(() => {
+                        startScanner();
+                    }, 500);
+                } else if (html5QrCodeRef.current) {
+                    stopScanner();
+                }
+
+                return () => {
+                    if (html5QrCodeRef.current) {
+                        stopScanner();
+                    }
+                };
+            }, [mode]);
+
+            useEffect(() => {
+                if (showQR && currentRegistration) {
+                    setTimeout(() => {
+                        const qrContainer = document.getElementById('qrcode');
+                        if (qrContainer && typeof QRCode !== 'undefined') {
+                            qrContainer.innerHTML = '';
+                            const qrData = JSON.stringify({
+                                id: currentRegistration.id,
+                                famille: currentRegistration.famille,
+                                adultes: currentRegistration.nombreAdultes,
+                                enfants: currentRegistration.nombreEnfants,
+                                date: currentRegistration.dateFormatted,
+                                email: currentRegistration.email
+                            });
+                            new QRCode(qrContainer, {
+                                text: qrData,
+                                width: 256,
+                                height: 256,
+                                colorDark: "#1f2937",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.H
+                            });
+                        }
+                    }, 100);
+                }
+            }, [showQR, currentRegistration]);
+
+            const startScanner = () => {
+                if (html5QrCodeRef.current) return;
+
+                const html5QrCode = new Html5Qrcode("reader");
+                html5QrCodeRef.current = html5QrCode;
+
+                html5QrCode.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 250, height: 250 }
+                    },
+                    (decodedText) => {
+                        handleScan(decodedText);
+                        html5QrCode.pause(true);
+                    },
+                    (errorMessage) => {
+                        // Ignore scan errors
+                    }
+                ).catch((err) => {
+                    console.error("Unable to start scanner", err);
+                });
+            };
+
+            const stopScanner = () => {
+                if (html5QrCodeRef.current) {
+                    html5QrCodeRef.current.stop().then(() => {
+                        html5QrCodeRef.current = null;
+                    }).catch((err) => {
+                        console.error("Error stopping scanner", err);
+                    });
+                }
+            };
+
+            const handleScan = (decodedText) => {
+                try {
+                    const data = JSON.parse(decodedText);
+                    const registration = registrations.find(r => r.id === data.id);
+
+                    if (!registration) {
+                        setScanResult({ type: 'error', message: t.notFound });
+                        return;
+                    }
+
+                    if (registration.checkedIn) {
+                        setScanResult({
+                            type: 'warning',
+                            message: t.alreadyCheckedIn,
+                            registration: registration,
+                            alreadyCheckedIn: true
+                        });
+                        return;
+                    }
+
+                    // Mark as checked in
+                    const updatedRegistrations = registrations.map(r => {
+                        if (r.id === data.id) {
+                            return {
+                                ...r,
+                                checkedIn: true,
+                                checkInTime: new Date().toISOString(),
+                                checkInTimeFormatted: new Date().toLocaleString(lang === 'lo' ? 'lo-LA' : lang === 'en' ? 'en-US' : 'fr-FR')
+                            };
+                        }
+                        return r;
+                    });
+
+                    saveRegistrations(updatedRegistrations);
+
+                    setScanResult({
+                        type: 'success',
+                        message: t.checkInSuccess,
+                        registration: updatedRegistrations.find(r => r.id === data.id)
+                    });
+
+                } catch (e) {
+                    setScanResult({ type: 'error', message: t.notFound });
+                }
+            };
+
+            const resetScanner = () => {
+                setScanResult(null);
+                if (html5QrCodeRef.current) {
+                    html5QrCodeRef.current.resume();
+                }
+            };
+
+            const saveRegistrations = (newRegistrations) => {
+                localStorage.setItem('christmasRegistrations', JSON.stringify(newRegistrations));
+                setRegistrations(newRegistrations);
+            };
+
+            const handleChange = (e) => {
+                const { name, value, type, checked } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: type === 'checkbox' ? checked : value
+                }));
+                
+                if (errors[name]) {
+                    setErrors(prev => ({ ...prev, [name]: '' }));
+                }
+            };
+
+            const validateForm = () => {
+                const newErrors = {};
+
+                if (!formData.nomFamille.trim()) {
+                    newErrors.nomFamille = t.required.familyName;
+                }
+
+                if (!formData.adulte1Nom.trim()) {
+                    newErrors.adulte1Nom = t.required.adult1Name;
+                }
+
+                if (!formData.adulte1Prenom.trim()) {
+                    newErrors.adulte1Prenom = t.required.adult1FirstName;
+                }
+
+                if (formData.hasAdulte2) {
+                    if (!formData.adulte2Nom.trim()) {
+                        newErrors.adulte2Nom = t.required.adult2Name;
+                    }
+                    if (!formData.adulte2Prenom.trim()) {
+                        newErrors.adulte2Prenom = t.required.adult2FirstName;
+                    }
+                }
+
+                const childrenNum = parseInt(formData.nombreEnfants);
+                if (isNaN(childrenNum) || childrenNum < 0) {
+                    newErrors.nombreEnfants = t.required.children;
+                }
+
+                if (!formData.email.trim()) {
+                    newErrors.email = t.required.email;
+                } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+                    newErrors.email = t.required.emailInvalid;
+                }
+
+                if (!formData.telephone.trim()) {
+                    newErrors.telephone = t.required.phone;
+                }
+
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+
+                if (!validateForm()) {
+                    return;
+                }
+
+                const regId = 'NOEL-' + Date.now().toString(36).toUpperCase();
+                setRegistrationId(regId);
+
+                const newRegistration = {
+                    id: regId,
+                    famille: formData.nomFamille,
+                    adulte1: `${formData.adulte1Prenom} ${formData.adulte1Nom}`,
+                    adulte2: formData.hasAdulte2 ? `${formData.adulte2Prenom} ${formData.adulte2Nom}` : null,
+                    nombreAdultes: formData.hasAdulte2 ? 2 : 1,
+                    nombreEnfants: parseInt(formData.nombreEnfants),
+                    email: formData.email,
+                    telephone: formData.telephone,
+                    date: new Date().toISOString(),
+                    dateFormatted: new Date().toLocaleString(lang === 'lo' ? 'lo-LA' : lang === 'en' ? 'en-US' : 'fr-FR'),
+                    checkedIn: false
+                };
+
+                setCurrentRegistration(newRegistration);
+
+                const updatedRegistrations = [...registrations, newRegistration];
+                saveRegistrations(updatedRegistrations);
+
+                setShowQR(true);
+            };
+
+            const handleDownload = () => {
+                const qrCanvas = document.querySelector('#qrcode canvas');
+                if (qrCanvas) {
+                    const link = document.createElement('a');
+                    link.download = `QR_Code_${formData.nomFamille}_${registrationId}.png`;
+                    link.href = qrCanvas.toDataURL();
+                    link.click();
+                }
+            };
+
+            const handleNewRegistration = () => {
+                setShowQR(false);
+                setFormData({
+                    nomFamille: '',
+                    adulte1Nom: '',
+                    adulte1Prenom: '',
+                    adulte2Nom: '',
+                    adulte2Prenom: '',
+                    nombreEnfants: '0',
+                    email: '',
+                    telephone: '',
+                    hasAdulte2: false
+                });
+                setRegistrationId('');
+                setCurrentRegistration(null);
+                setErrors({});
+            };
+
+            const handleExportCSV = () => {
+                const headers = ['ID', 'Famille', 'Adulte 1', 'Adulte 2', 'Nb Adultes', 'Nb Enfants', 'Email', 'Téléphone', 'Date Inscription', 'Présent', 'Heure Entrée'];
+                const rows = registrations.map(reg => [
+                    reg.id,
+                    reg.famille,
+                    reg.adulte1,
+                    reg.adulte2 || '',
+                    reg.nombreAdultes,
+                    reg.nombreEnfants,
+                    reg.email,
+                    reg.telephone,
+                    reg.dateFormatted,
+                    reg.checkedIn ? 'Oui' : 'Non',
+                    reg.checkInTimeFormatted || ''
+                ]);
+
+                const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+                const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `inscriptions_noel_${new Date().toISOString().split('T')[0]}.csv`);
+                link.click();
+            };
+
+            const stats = {
+                total: registrations.length,
+                totalAdults: registrations.reduce((sum, reg) => sum + reg.nombreAdultes, 0),
+                totalChildren: registrations.reduce((sum, reg) => sum + reg.nombreEnfants, 0),
+                totalPeople: registrations.reduce((sum, reg) => sum + reg.nombreAdultes + reg.nombreEnfants, 0),
+                checkedIn: registrations.filter(r => r.checkedIn).length,
+                checkedInPeople: registrations.filter(r => r.checkedIn).reduce((sum, reg) => sum + reg.nombreAdultes + reg.nombreEnfants, 0)
+            };
+
+            return (
+                <div className="container">
+                    <div className="language-selector">
+                        <button 
+                            className={`lang-btn ${lang === 'fr' ? 'active' : ''}`}
+                            onClick={() => setLang('fr')}
+                        >
+                            🇫🇷 Français
+                        </button>
+                        <button 
+                            className={`lang-btn ${lang === 'lo' ? 'active' : ''}`}
+                            onClick={() => setLang('lo')}
+                        >
+                            🇱🇦 ລາວ
+                        </button>
+                        <button 
+                            className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+                            onClick={() => setLang('en')}
+                        >
+                            🇬🇧 English
+                        </button>
+                    </div>
+
+                    <div className="header">
+                        <h1>🎄 {t.title} 🎄</h1>
+                        <p>{t.subtitle}</p>
+                    </div>
+
+                    <div className="mode-toggle">
+                        <button 
+                            className={`mode-btn ${mode === 'registration' ? 'active' : ''}`}
+                            onClick={() => setMode('registration')}
+                        >
+                            📝 {t.registration}
+                        </button>
+                        <button 
+                            className={`mode-btn ${mode === 'dashboard' ? 'active' : ''}`}
+                            onClick={() => setMode('dashboard')}
+                        >
+                            📊 {t.dashboard}
+                        </button>
+                        <button 
+                            className={`mode-btn ${mode === 'scanner' ? 'active' : ''}`}
+                            onClick={() => setMode('scanner')}
+                        >
+                            📷 {t.scanner}
+                        </button>
+                    </div>
+
+                    {mode === 'registration' && (
+                        <div className="form-card">
+                            <div className="alert">
+                                <span className="alert-icon">⚠️</span>
+                                <span className="alert-text">{t.alertText}</span>
+                            </div>
+
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label className="form-label">
+                                        {t.familyName} <span className="required">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="nomFamille"
+                                        className="form-input"
+                                        placeholder={lang === 'lo' ? 'ນາມສະກຸນ' : lang === 'en' ? 'Smith' : 'Dupont'}
+                                        value={formData.nomFamille}
+                                        onChange={handleChange}
+                                    />
+                                    {errors.nomFamille && <div className="error-message">{errors.nomFamille}</div>}
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">
+                                        {t.adult1} <span className="required">*</span>
+                                    </label>
+                                    <div className="form-row">
+                                        <div>
+                                            <input
+                                                type="text"
+                                                name="adulte1Nom"
+                                                className="form-input"
+                                                placeholder={t.lastName}
+                                                value={formData.adulte1Nom}
+                                                onChange={handleChange}
+                                            />
+                                            {errors.adulte1Nom && <div className="error-message">{errors.adulte1Nom}</div>}
+                                        </div>
+                                        <div>
+                                            <input
+                                                type="text"
+                                                name="adulte1Prenom"
+                                                className="form-input"
+                                                placeholder={t.firstName}
+                                                value={formData.adulte1Prenom}
+                                                onChange={handleChange}
+                                            />
+                                            {errors.adulte1Prenom && <div className="error-message">{errors.adulte1Prenom}</div>}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <div className="checkbox-group">
+                                        <input
+                                            type="checkbox"
+                                            name="hasAdulte2"
+                                            className="checkbox-input"
+                                            id="hasAdulte2"
+                                            checked={formData.hasAdulte2}
+                                            onChange={handleChange}
+                                        />
+                                        <label htmlFor="hasAdulte2" className="checkbox-label">
+                                            {t.addAdult2}
+                                        </label>
+                                    </div>
+                                </div>
+
+                                {formData.hasAdulte2 && (
+                                    <div className="form-group">
+                                        <label className="form-label">
+                                            {t.adult2} <span className="required">*</span>
+                                        </label>
+                                        <div className="form-row">
+                                            <div>
+                                                <input
+                                                    type="text"
+                                                    name="adulte2Nom"
+                                                    className="form-input"
+                                                    placeholder={t.lastName}
+                                                    value={formData.adulte2Nom}
+                                                    onChange={handleChange}
+                                                />
+                                                {errors.adulte2Nom && <div className="error-message">{errors.adulte2Nom}</div>}
+                                            </div>
+                                            <div>
+                                                <input
+                                                    type="text"
+                                                    name="adulte2Prenom"
+                                                    className="form-input"
+                                                    placeholder={t.firstName}
+                                                    value={formData.adulte2Prenom}
+                                                    onChange={handleChange}
+                                                />
+                                                {errors.adulte2Prenom && <div className="error-message">{errors.adulte2Prenom}</div>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="form-group">
+                                    <label className="form-label">
+                                        {t.children} <span className="required">*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="nombreEnfants"
+                                        className="form-input"
+                                        placeholder="0"
+                                        min="0"
+                                        value={formData.nombreEnfants}
+                                        onChange={handleChange}
+                                    />
+                                    {errors.nombreEnfants && <div className="error-message">{errors.nombreEnfants}</div>}
+                                </div>
+
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label className="form-label">
+                                            {t.email} <span className="required">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            className="form-input"
+                                            placeholder={lang === 'lo' ? 'example@email.com' : lang === 'en' ? 'example@email.com' : 'exemple@email.com'}
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                        />
+                                        {errors.email && <div className="error-message">{errors.email}</div>}
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="form-label">
+                                            {t.phone} <span className="required">*</span>
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            name="telephone"
+                                            className="form-input"
+                                            placeholder={lang === 'lo' ? '020 1234 5678' : lang === 'en' ? '+1 234 567 8900' : '06 12 34 56 78'}
+                                            value={formData.telephone}
+                                            onChange={handleChange}
+                                        />
+                                        {errors.telephone && <div className="error-message">{errors.telephone}</div>}
+                                    </div>
+                                </div>
+
+                                <button type="submit" className="btn-submit">
+                                    🎁 {t.submit}
+                                </button>
+                            </form>
+                        </div>
+                    )}
+
+                    {mode === 'dashboard' && (
+                        <div className="dashboard-card">
+                            <div className="dashboard-header">
+                                <h2 className="dashboard-title">📊 {t.dashboardTitle}</h2>
+                                <button className="refresh-btn" onClick={() => {
+                                    const saved = localStorage.getItem('christmasRegistrations');
+                                    if (saved) setRegistrations(JSON.parse(saved));
+                                }}>
+                                    🔄 {t.refresh}
+                                </button>
+                            </div>
+
+                            <div className="stats-grid">
+                                <div className="stat-card red">
+                                    <div className="stat-label">{t.totalRegistrations}</div>
+                                    <div className="stat-value">{stats.total}</div>
+                                </div>
+                                <div className="stat-card blue">
+                                    <div className="stat-label">{t.totalAdults}</div>
+                                    <div className="stat-value">{stats.totalAdults}</div>
+                                </div>
+                                <div className="stat-card green">
+                                    <div className="stat-label">{t.totalChildren}</div>
+                                    <div className="stat-value">{stats.totalChildren}</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-label">{t.totalPeople}</div>
+                                    <div className="stat-value">{stats.totalPeople}</div>
+                                </div>
+                                <div className="stat-card orange">
+                                    <div className="stat-label">{t.checkedIn}</div>
+                                    <div className="stat-value">{stats.checkedInPeople}/{stats.totalPeople}</div>
+                                </div>
+                            </div>
+
+                            <div className="registrations-list">
+                                <div className="list-header">
+                                    <h3 className="list-title">{t.registrationsList}</h3>
+                                    {registrations.length > 0 && (
+                                        <button className="export-btn" onClick={handleExportCSV}>
+                                            📥 {t.exportCSV}
+                                        </button>
+                                    )}
+                                </div>
+
+                                {registrations.length === 0 ? (
+                                    <div className="empty-state">
+                                        <div className="empty-icon">📝</div>
+                                        <p>{t.noRegistrations}</p>
+                                    </div>
+                                ) : (
+                                    registrations.slice().reverse().map(reg => (
+                                        <div key={reg.id} className={`registration-item ${reg.checkedIn ? 'checked-in' : ''}`}>
+                                            <div className="registration-item-header">
+                                                <span className="registration-id">
+                                                    {reg.id}
+                                                    {reg.checkedIn && <span className="check-in-badge">✓ {t.checkedIn}</span>}
+                                                </span>
+                                                <span className="registration-time">{reg.dateFormatted}</span>
+                                            </div>
+                                            <div className="registration-details">
+                                                <strong>{t.family}:</strong> {reg.famille}<br />
+                                                <strong>{t.adults}:</strong> {reg.nombreAdultes} {t.person} ({reg.adulte1}{reg.adulte2 ? `, ${reg.adulte2}` : ''})<br />
+                                                <strong>{t.children}:</strong> {reg.nombreEnfants} {t.child}<br />
+                                                <strong>{t.email}:</strong> {reg.email}<br />
+                                                <strong>{t.phone}:</strong> {reg.telephone}
+                                                {reg.checkedIn && (
+                                                    <><br /><strong>{t.checkedInAt}:</strong> {reg.checkInTimeFormatted}</>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {mode === 'scanner' && (
+                        <div className="scanner-card">
+                            <h2 className="dashboard-title" style={{marginBottom: '20px'}}>📷 {t.scannerTitle}</h2>
+
+                            <div className="scanner-instructions">
+                                <h3>{t.scannerInstructions}</h3>
+                                <p>{t.scannerInstructionsText}</p>
+                            </div>
+
+                            <div className="scanner-container">
+                                <div id="reader" style={{width: '100%'}}></div>
+                            </div>
+
+                            {scanResult && (
+                                <div className={`scan-result ${scanResult.type}`}>
+                                    <h3>{scanResult.message}</h3>
+                                    {scanResult.registration && (
+                                        <div className={`registration-info ${scanResult.type === 'success' ? 'checked-in' : scanResult.type === 'warning' ? 'error' : ''}`}>
+                                            <div className="info-row">
+                                                <span className="info-label">{t.id}:</span>
+                                                <span>{scanResult.registration.id}</span>
+                                            </div>
+                                            <div className="info-row">
+                                                <span className="info-label">{t.family}:</span>
+                                                <span>{scanResult.registration.famille}</span>
+                                            </div>
+                                            <div className="info-row">
+                                                <span className="info-label">{t.adults}:</span>
+                                                <span>{scanResult.registration.nombreAdultes} {t.person}</span>
+                                            </div>
+                                            <div className="info-row">
+                                                <span className="info-label">{t.children}:</span>
+                                                <span>{scanResult.registration.nombreEnfants} {t.child}</span>
+                                            </div>
+                                            {scanResult.registration.checkedIn && (
+                                                <div className="info-row">
+                                                    <span className="info-label">{t.checkedInAt}:</span>
+                                                    <span>{scanResult.registration.checkInTimeFormatted}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    <button className="btn-primary" onClick={resetScanner} style={{width: '100%', marginTop: '10px'}}>
+                                        {t.scanAnother}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {showQR && currentRegistration && (
+                        <div className="qr-modal" onClick={(e) => {
+                            if (e.target.className === 'qr-modal') setShowQR(false);
+                        }}>
+                            <div className="qr-content">
+                                <h2>✅ {t.confirmed}</h2>
+                                <p>{t.showQR}</p>
+
+                                <div className="registration-info">
+                                    <h3>📋 {t.registrationInfo}</h3>
+                                    <div className="info-row">
+                                        <span className="info-label">{t.id} :</span>
+                                        <span>{registrationId}</span>
+                                    </div>
+                                    <div className="info-row">
+                                        <span className="info-label">{t.family} :</span>
+                                        <span>{currentRegistration.famille}</span>
+                                    </div>
+                                    <div className="info-row">
+                                        <span className="info-label">{t.adults} :</span>
+                                        <span>{currentRegistration.nombreAdultes} {t.person}</span>
+                                    </div>
+                                    <div className="info-row">
+                                        <span className="info-label">{t.children} :</span>
+                                        <span>{currentRegistration.nombreEnfants} {t.child}</span>
+                                    </div>
+                                </div>
+
+                                <div className="qr-code-container">
+                                    <div id="qrcode"></div>
+                                </div>
+
+                                <div className="btn-group">
+                                    <button className="btn-secondary" onClick={handleDownload}>
+                                        💾 {t.download}
+                                    </button>
+                                    <button className="btn-primary" onClick={handleNewRegistration}>
+                                        ➕ {t.newRegistration}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
